@@ -8,9 +8,7 @@ use pyo3::exceptions::PyRuntimeError;
 use pyo3::prelude::*;
 
 use uv_cache::Cache;
-use uv_python::{
-    EnvironmentPreference, PythonInstallation, PythonPreference, PythonRequest,
-};
+use uv_python::{EnvironmentPreference, PythonInstallation, PythonPreference, PythonRequest};
 use uv_virtualenv::{create_venv, OnExisting, Prompt, RemovalReason};
 
 fn runtime_err(msg: impl ToString) -> PyErr {
