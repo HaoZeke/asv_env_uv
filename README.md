@@ -2,7 +2,7 @@
 
 Drop-in ASV backend for `environment_type = "uv"`.
 
-Creates environments with **in-process** [`uv-python`](https://crates.io/crates/uv-python)
+Creates environments with **in-process** [`uv-python-discovery`](https://crates.io/crates/uv-python-discovery)
 + [`uv-virtualenv`](https://crates.io/crates/uv-virtualenv) crate APIs via a
 **maturin** wheel. Environment create does **not** shell out to a PATH `uv`
 CLI binary.

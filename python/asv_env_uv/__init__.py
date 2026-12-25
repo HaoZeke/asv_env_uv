@@ -1,5 +1,5 @@
 # Licensed under a 3-clause BSD style license - see LICENSE.rst
-"""ASV ``environment_type="uv"`` — maturin wheel over **uv-python** / **uv-virtualenv**.
+"""ASV ``environment_type="uv"`` — maturin wheel over **uv-python-discovery** / **uv-virtualenv**.
 
 Create path calls ``asv_env_uv._native.create_venv_inprocess``, which uses
 ``PythonInstallation::find_existing`` + ``uv_virtualenv::create_venv`` in-process.
@@ -36,7 +36,7 @@ class Uv(environment.Environment):
         if not _HAS_NATIVE:
             raise environment.EnvironmentUnavailable(
                 "asv_env_uv requires the maturin-built extension linking "
-                "uv-python + uv-virtualenv (maturin build --release on a builder)"
+                "uv-python-discovery + uv-virtualenv (maturin build --release on a builder)"
             )
         if not _native.uses_inprocess_uv_virtualenv():
             raise environment.EnvironmentUnavailable(

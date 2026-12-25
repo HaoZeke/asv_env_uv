@@ -1,4 +1,4 @@
-//! In-process create path using **uv-python** + **uv-virtualenv** crate APIs.
+//! In-process create path using **uv-python-discovery** + **uv-virtualenv** crate APIs.
 //!
 //! No `std::process::Command` to a PATH `uv` binary for create/install of the
 //! environment itself.
@@ -8,8 +8,11 @@ use pyo3::exceptions::PyRuntimeError;
 use pyo3::prelude::*;
 
 use uv_cache::Cache;
-use uv_python::{EnvironmentPreference, PythonInstallation, PythonPreference, PythonRequest};
-use uv_virtualenv::{create_venv, OnExisting, Prompt, RemovalReason};
+use uv_python_discovery::PythonInstallation;
+use uv_python_types::{EnvironmentPreference, PythonPreference, PythonRequest};
+use uv_virtualenv::{
+    create_venv, ClearNonVirtualenv, OnExisting, Prompt, RemovalReason, Seed, UpgradePolicy,
+};
 
 fn runtime_err(msg: impl ToString) -> PyErr {
     PyRuntimeError::new_err(msg.to_string())
@@ -25,7 +28,7 @@ fn backend_name() -> &'static str {
 #[pyfunction]
 fn uv_crate_version() -> String {
     format!(
-        "asv_env_uv={} (uv-python+uv-virtualenv in-process create)",
+        "asv_env_uv={} (uv-python-discovery+uv-virtualenv in-process create)",
         env!("CARGO_PKG_VERSION")
     )
 }
@@ -54,6 +57,8 @@ fn create_venv_impl(prefix: &str, python_version: &str) -> Result<(), String> {
         &request,
         EnvironmentPreference::OnlySystem,
         PythonPreference::OnlySystem,
+        None, // architecture
+        None, // environment of a project
         &cache,
     )
     .map_err(|e| format!("find Python {python_version:?}: {e}"))?;
@@ -65,12 +70,10 @@ fn create_venv_impl(prefix: &str, python_version: &str) -> Result<(), String> {
         interpreter,
         Prompt::None,
         false, // system_site_packages
-        OnExisting::Remove(RemovalReason::UserRequest(
-            uv_virtualenv::ClearNonVirtualenv::Error,
-        )),
-        false, // relocatable
-        false, // seed flag only sets pyvenv.cfg; bootstrap pip via ensurepip
-        false, // upgradeable
+        OnExisting::Remove(RemovalReason::UserRequest(ClearNonVirtualenv::Error)),
+        false,          // relocatable
+        Seed::Disabled, // the flag only sets pyvenv.cfg; bootstrap pip via ensurepip
+        UpgradePolicy::Fixed,
     )
     .map_err(|e| format!("uv_virtualenv::create_venv failed: {e}"))?;
 
