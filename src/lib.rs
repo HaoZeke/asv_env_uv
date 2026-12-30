@@ -55,7 +55,7 @@ fn create_venv_impl(prefix: &str, python_version: &str) -> Result<(), String> {
     let installation = PythonInstallation::find_existing(
         &request,
         EnvironmentPreference::OnlySystem,
-        PythonPreference::OnlySystem,
+        PythonPreference::System,
         &cache,
     )
     .map_err(|e| format!("find Python {python_version:?}: {e}"))?;
